@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PostgreSQL 数据接入、SQL 执行与 BI 分析">
+  <title>PostgreSQL 数据接入 - Amazon BI Suite</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="emoji">🏷️</span> Amazon BI Suite
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-item">✨ 智能打标中心</a>
+      <a href="/analysis" class="nav-item">📊 商业数据分析</a>
+      <a href="/postgres" class="nav-item active">🗄️ PostgreSQL</a>
+    </nav>
+    <div class="header-actions">
+      <span class="header-note">SQL 工作台</span>
+    </div>
+  </header>
+
+  <main class="main postgres-page">
+    <section class="card">
+      <div class="card-title">
+        PostgreSQL 连接
+        <span class="card-subtitle">连接信息只在当前浏览器使用，不会写入 config.json</span>
+      </div>
+      <div class="postgres-conn-grid">
+        <div class="form-group">
+          <label class="form-label">Host</label>
+          <input class="form-input" id="pg-host" placeholder="127.0.0.1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Port</label>
+          <input class="form-input" id="pg-port" value="5432">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Database</label>
+          <input class="form-input" id="pg-database" placeholder="postgres">
+        </div>
+        <div class="form-group">
+          <label class="form-label">User</label>
+          <input class="form-input" id="pg-user" placeholder="postgres">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="pg-password" type="password" placeholder="password">
+        </div>
+        <div class="form-group">
+          <label class="form-label">SSL Mode</label>
+          <select class="form-select" id="pg-sslmode">
+            <option value="prefer">prefer</option>
+            <option value="require">require</option>
+            <option value="disable">disable</option>
+          </select>
+        </div>
+      </div>
+      <div class="postgres-actions">
+        <button class="btn btn-secondary" id="btn-pg-save">保存到浏览器</button>
+        <button class="btn btn-primary" id="btn-pg-test">测试连接</button>
+        <span class="postgres-status" id="pg-status">未连接</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        SQL 工作台
+        <span class="card-subtitle">默认只允许查询 SQL；结果可直接送到 BI 分析</span>
+      </div>
+      <textarea class="form-input sql-editor" id="pg-sql" spellcheck="false">select * from your_table limit 100;</textarea>
+      <div class="postgres-actions">
+        <div class="form-group compact-field">
+          <label class="form-label">最多返回行数</label>
+          <input class="form-input" id="pg-max-rows" type="number" value="500" min="1" max="5000">
+        </div>
+        <label class="toggle-row inline-toggle">
+          <input type="checkbox" id="pg-allow-write">
+          <span>允许非查询 SQL</span>
+        </label>
+        <button class="btn btn-secondary" id="btn-pg-run">执行 SQL</button>
+        <button class="btn btn-primary" id="btn-pg-analyze">发送到 BI 分析</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        查询结果
+        <span class="card-subtitle" id="pg-result-meta">暂无结果</span>
+      </div>
+      <div class="table-container">
+        <table class="analysis-table" id="pg-result-table">
+          <thead></thead>
+          <tbody>
+            <tr>
+              <td class="empty-cell">执行 SQL 后在这里预览数据</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">提示信息</div>
+  <script src="/static/postgres.js"></script>
+</body>
+
+</html>

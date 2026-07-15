@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI 多模型商品打标工具 — 支持 DeepSeek / MiniMax / Gemini">
+  <title>AI 商品打标工具</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <!-- ── Global Navigation Header ─────────────────────── -->
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="emoji">🏷️</span> Amazon BI Suite
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-item active">✨ 智能打标中心</a>
+      <a href="/analysis" class="nav-item">📊 商业数据分析</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-icon" id="btn-refresh-labeling" title="刷新并清除当前打标记录">↻</button>
+      <button class="btn-icon" id="btn-settings" title="系统 API 设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ── Main Content ────────────────────────────────── -->
+  <main class="main labeling-page">
+
+    <!-- 模型选择 -->
+    <section class="card" id="section-model">
+      <div class="card-title"><span class="emoji">🤖</span> 模型选择</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">提供商</label>
+          <select class="form-select" id="sel-provider">
+            <!-- 动态填充 -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">预设模型</label>
+          <div class="model-select-row">
+            <select class="form-select" id="sel-model">
+              <!-- 动态填充 -->
+            </select>
+            <button class="btn btn-secondary btn-sm" id="btn-refresh-models" type="button" title="从厂家接口获取最新模型列表">刷新</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">自定义模型名（填写后优先使用）</label>
+          <input class="form-input" id="input-model-custom" placeholder="留空则使用左侧预设模型">
+        </div>
+      </div>
+    </section>
+
+    <div class="labeling-layout">
+      <div class="labeling-main">
+
+        <!-- 提示词 -->
+        <section class="card" id="section-prompt">
+          <div class="card-title"><span class="emoji">💬</span> 提示词</div>
+          <div class="prompt-header">
+            <select class="form-select" id="sel-prompt">
+              <!-- 动态填充 -->
+            </select>
+            <div class="prompt-actions">
+              <button class="btn-icon" id="btn-prompt-new" title="新增模板">➕</button>
+              <button class="btn-icon" id="btn-prompt-save" title="保存模板">💾</button>
+              <button class="btn-icon" id="btn-prompt-delete" title="删除模板">🗑️</button>
+            </div>
+          </div>
+
+          <!-- AI 提示词助手 -->
+          <div class="prompt-assistant">
+            <div class="prompt-assistant-label">✨ AI 提示词助手 (使用顶部已选模型及当前标签列生成)</div>
+            <div class="prompt-assistant-row">
+              <input class="form-input" id="input-prompt-desc" placeholder="描述商品类型或打标特殊要求">
+              <button class="btn btn-secondary" id="btn-prompt-generate" title="使用顶部已选模型自动生成提示词">
+                <span>✨ 自动生成</span>
+              </button>
+            </div>
+          </div>
+
+          <textarea class="form-input" id="txt-prompt" placeholder="在此输入系统提示词..."></textarea>
+
+          <!-- 输出标签列配置 -->
+          <div style="margin-top: 16px;">
+            <label class="form-label">输出标签列（模型返回的标签维度名称）</label>
+            <div class="label-cols-editor" id="label-cols-editor">
+              <!-- 动态填充 -->
+            </div>
+            <div class="label-cols-input" style="margin-top: 8px;">
+              <input class="form-input" id="input-new-label" placeholder="输入新标签列名，回车添加"
+                style="flex:1; padding: 8px 12px; font-size: 13px;">
+              <button class="btn btn-secondary btn-sm" id="btn-add-label">添加</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <aside class="labeling-side">
+
+        <!-- 文件上传 -->
+        <section class="card" id="section-upload">
+          <div class="card-title"><span class="emoji">📁</span> 文件上传</div>
+          <div class="upload-area" id="upload-area">
+            <div class="upload-icon">📄</div>
+            <div class="upload-title">拖拽上传 Excel 文件</div>
+            <div class="upload-hint">或点击选择文件（支持 .xlsx / .xls / .csv）</div>
+            <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+          </div>
+          <div class="file-info" id="file-info" style="display:none;">
+            <div class="file-icon">📊</div>
+            <div style="flex: 1;">
+              <div class="file-name" id="file-name"></div>
+              <div class="file-meta" id="file-meta"></div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-analyze-uploaded" style="margin-right: 12px; font-size: 12px; padding: 6px 12px; border-radius: var(--rounded-sm);">📊 一键分析</button>
+            <button class="file-remove" id="file-remove" title="移除文件">✕</button>
+          </div>
+        </section>
+
+        <!-- 数据处理 -->
+        <section class="card" id="section-processing" style="display:none;">
+          <div class="card-title">
+            <span class="emoji">🧹</span> 数据处理
+            <span class="card-subtitle">打标前清洗，开始打标时会按当前选项实际执行</span>
+          </div>
+          <div class="clean-options">
+            <label class="clean-option">
+              <input type="checkbox" id="chk-clean-dedupe-asin" checked>
+              <span>删除 ASIN 重复数据</span>
+            </label>
+            <label class="clean-option">
+              <input type="checkbox" id="chk-clean-bsr" checked>
+              <span>删除大类 BSR 大于</span>
+              <input class="form-input clean-threshold" id="input-bsr-threshold" type="number" value="100000" min="0" step="1000">
+              <span>的数据</span>
+            </label>
+          </div>
+          <div class="clean-stats-grid" id="clean-stats-grid">
+            <div class="clean-stat"><span>原始数据</span><strong id="clean-original">-</strong></div>
+            <div class="clean-stat"><span>ASIN 去重</span><strong id="clean-duplicates">-</strong></div>
+            <div class="clean-stat"><span>BSR 过滤</span><strong id="clean-bsr">-</strong></div>
+            <div class="clean-stat is-final"><span>符合要求</span><strong id="clean-final">-</strong></div>
+          </div>
+          <div class="clean-note" id="clean-note"></div>
+        </section>
+
+        <!-- 列选择 -->
+        <section class="card" id="section-columns" style="display:none;">
+          <div class="card-title column-card-title">
+            <div>
+              <span class="emoji">📋</span> 选择分析列
+              <span class="card-subtitle" id="column-summary">自动匹配常用字段，未勾选字段不会发送给模型</span>
+            </div>
+            <div class="column-tools">
+              <label class="workers-inline">
+                <span>并发</span>
+                <input class="form-input workers-input" id="input-workers" type="number" value="3" min="1" max="20">
+              </label>
+            </div>
+          </div>
+          <div class="column-grid" id="column-grid">
+            <!-- 动态填充 -->
+          </div>
+
+          <!-- 图片识别开关 -->
+          <div class="toggle-row" style="margin-top: 16px;" id="vision-toggle-row">
+            <label class="toggle">
+              <input type="checkbox" id="chk-vision">
+              <span class="toggle-slider"></span>
+            </label>
+            <div>
+              <div class="toggle-label">🖼️ 识别图片</div>
+              <div class="toggle-hint">开启后将提取 Excel 中的图片，通过 Vision API 发送给模型分析</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 执行区 -->
+        <section class="card" id="section-run" style="display:none;">
+          <div class="card-title"><span class="emoji">🚀</span> 执行打标</div>
+          <div class="bottom-controls">
+            <button class="btn btn-primary btn-start" id="btn-start" style="margin-left: auto;">
+              🚀 开始打标
+            </button>
+          </div>
+
+          <!-- 进度 -->
+          <div class="progress-section" id="progress-section">
+            <div style="margin-top: 20px;">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+              </div>
+              <div class="progress-text">
+                <span id="progress-label">准备中...</span>
+                <span id="progress-pct">0%</span>
+              </div>
+              <div class="progress-eta" id="progress-eta">预计剩余：计算中</div>
+            </div>
+          </div>
+
+          <!-- 结果 -->
+          <div class="result-section" id="result-section">
+            <div style="margin-top: 20px;">
+              <!-- 成功 -->
+              <div class="result-success" id="result-success" style="display:none;">
+                <div class="result-icon">✅</div>
+                <div class="result-msg">
+                  <h3>打标完成！</h3>
+                  <p id="result-detail"></p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-download" id="btn-download">📥 下载结果</button>
+                  <button class="btn" id="btn-goto-analysis" style="background: var(--primary); color: #ffffff;">📊 商业数据透视</button>
+                </div>
+              </div>
+              <!-- 失败 -->
+              <div class="result-error" id="result-error" style="display:none;">
+                <div class="result-error-header" style="display: flex; align-items: flex-start; gap: 8px;">
+                  <span class="error-icon">❌</span>
+                  <span id="result-error-msg" style="flex: 1;"></span>
+                </div>
+                <div style="margin-top: 16px; display: flex; gap: 8px; align-items: center;">
+                  <button class="btn btn-secondary btn-sm" id="btn-download-failed" style="border-color: var(--semantic-error); color: var(--semantic-error); background: transparent;">
+                    📥 下载已保存部分结果
+                  </button>
+                  <button class="btn btn-secondary btn-sm" id="btn-goto-analysis-failed" style="background: var(--primary); color: #ffffff; border-color: var(--primary);">
+                    📊 透视已保存数据
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 历史记录 -->
+        <section class="card" id="section-history">
+          <div class="card-title">
+            <span class="emoji">🕘</span> 打标历史记录
+            <span class="card-subtitle">可下载之前生成的数据，当前任务会实时显示进度</span>
+          </div>
+          <div class="history-list" id="history-list">
+            <div class="empty-cell">暂无历史记录</div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+  </main>
+
+  <!-- ── Settings Modal ──────────────────────────────── -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API Key 设置</h2>
+        <button class="modal-close" id="modal-settings-close">✕</button>
+      </div>
+      <div class="modal-body" id="settings-body">
+        <!-- 动态生成 API Key 输入框 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-settings-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-settings-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Prompt Name Modal ───────────────────────────── -->
+  <div class="modal-overlay" id="modal-prompt-name">
+    <div class="modal" style="width: 400px;">
+      <div class="modal-header">
+        <h2>新增提示词模板</h2>
+        <button class="modal-close" id="modal-prompt-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">模板名称</label>
+          <input class="form-input" id="input-prompt-name" placeholder="例如：3C产品打标">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-prompt-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-prompt-confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Toast ───────────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/app.js?v=history-analysis-link-20260617"></script>
+</body>
+
+</html>

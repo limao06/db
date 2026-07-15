@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="亚马逊商品数据透视与蓝海新品入场机会推荐看板">
+  <title>商业数据分析中心 - Amazon BI Suite</title>
+  <link rel="stylesheet" href="/static/style.css?v=history-analysis-link-20260617">
+</head>
+
+<body>
+
+  <header class="app-header no-print">
+    <div class="header-logo">
+      <span class="emoji">🏷️</span> Amazon BI Suite
+    </div>
+    <nav class="header-nav">
+      <a href="/" class="nav-item">✨ 智能打标中心</a>
+      <a href="/analysis" class="nav-item active">📊 商业数据分析</a>
+    </nav>
+    <div class="header-actions">
+      <span class="header-note">数据决策版</span>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <section class="card no-print" id="section-analysis-upload">
+      <div class="card-title">
+        <span class="emoji">📂</span> 导入历史打标数据
+        <span class="card-subtitle">上传已包含标签属性的 Excel 报表，一键进行多维透视</span>
+      </div>
+      <div class="upload-area" id="upload-area">
+        <div class="upload-icon">📊</div>
+        <div class="upload-title">拖拽上传 Excel 文件</div>
+        <div class="upload-hint">或点击选择文件（支持 .xlsx / .xls / .csv）</div>
+        <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+      </div>
+      <div class="file-info" id="file-info" style="display:none;">
+        <div class="file-icon">📄</div>
+        <div style="flex: 1; min-width: 0;">
+          <div class="file-name" id="file-name">-</div>
+          <div class="file-meta" id="file-size">-</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-analyze-uploaded">📊 一键分析</button>
+        <button class="file-remove" id="file-remove" title="移除文件">✕</button>
+      </div>
+      <div class="field-map-panel" id="field-map-panel" style="display:none;">
+        <div class="metric-title">字段配置</div>
+        <div class="metric-hint">系统会自动识别，可按你的表格手动调整后再开始分析</div>
+        <div class="field-map-grid" id="field-map-grid"></div>
+        <div class="custom-field-panel">
+          <div class="metric-title">扩展分析字段</div>
+          <div class="metric-hint">新增后会自动生成对应透视 Tab，例如商家类型、是否套装、节日属性</div>
+          <div id="custom-field-list"></div>
+          <button class="btn btn-secondary btn-sm" id="btn-add-custom-field" type="button">新增扩展字段</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="analysis-dashboard-view">
+      <div class="market-overview-layout">
+        <div class="market-overview-head">
+          <div class="card-title">商业智能透视大盘</div>
+          <p class="section-desc">对打标属性进行销量、客单价、生命周期和竞争格局聚合分析</p>
+          <div class="analysis-actions no-print">
+            <button class="btn btn-secondary btn-sm" id="btn-export-html">🌐 下载 HTML</button>
+            <button class="btn btn-primary btn-sm" id="btn-export-excel">📥 导出 Excel</button>
+            <button class="btn btn-secondary btn-sm" id="btn-clear-analysis" type="button">🧹 清空当前分析</button>
+          </div>
+        </div>
+
+        <div class="analysis-kpi-grid" id="market-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">在售 SKU 总数</div>
+            <div class="kpi-value kpi-primary" id="kpi-listings">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">月总销量</div>
+            <div class="kpi-value kpi-primary" id="kpi-total-sales">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">月均销量</div>
+            <div class="kpi-value" id="kpi-avg-sales">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">类目均价</div>
+            <div class="kpi-value" id="kpi-avg-price">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">类目平均上架时间</div>
+            <div class="kpi-value" id="kpi-avg-days">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均星级</div>
+            <div class="kpi-value" id="kpi-avg-rating">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">新品活跃度</div>
+            <div class="kpi-value kpi-success" id="kpi-new-activity">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">新品平均售价</div>
+            <div class="kpi-value" id="kpi-new-price">-</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">新品平均星级</div>
+            <div class="kpi-value" id="kpi-new-rating">-</div>
+          </div>
+          <div class="kpi-card" id="kpi-fba-card" style="display:none;">
+            <div class="kpi-label">FBA 配送占比</div>
+            <div class="kpi-value kpi-success" id="kpi-fba">-</div>
+          </div>
+          <div class="kpi-card" id="kpi-cn-card" style="display:none;">
+            <div class="kpi-label">中国卖家占比</div>
+            <div class="kpi-value kpi-primary" id="kpi-cn">-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card pivot-card">
+      <div class="analysis-tabs-wrapper">
+        <div class="analysis-tabs" id="analysis-tabs">
+          <div class="tab-item active" data-dim="功能">✨ 功能分析</div>
+          <div class="tab-item" data-dim="材质">🛠️ 材质分析</div>
+          <div class="tab-item" data-dim="主题">🎨 主题分析</div>
+          <div class="tab-item" data-dim="年龄">👶 年龄段分析</div>
+          <div class="tab-item" data-dim="售价区间">💰 售价区间</div>
+          <div class="tab-item" data-dim="品牌占比">🏆 品牌竞争 (Top 10)</div>
+        </div>
+      </div>
+
+      <div class="table-container no-print">
+        <table class="analysis-table" id="analysis-table">
+          <thead>
+            <tr>
+              <th id="th-dim-name">细分类别</th>
+              <th>ASIN数量</th>
+              <th>月总销量</th>
+              <th>月销量占比</th>
+              <th>平均销量/款</th>
+              <th>月总销售额</th>
+              <th>平均售价</th>
+              <th>平均上架天数</th>
+            </tr>
+          </thead>
+          <tbody id="analysis-table-body">
+            <tr>
+              <td colspan="8" class="empty-cell">暂无数据透视，请导入或从打标结果进入分析</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="module-heading">
+        <span class="module-index">04</span>
+        <div>
+          <div class="card-title">规则分析模块</div>
+          <span class="card-subtitle">按数据分析 Sheet 结构生成主题、功能、材质、年龄、价格、品牌和交叉布局模块</span>
+        </div>
+      </div>
+      <div class="rule-weight-panel" id="rule-weight-panel"></div>
+      <div class="analysis-module-grid" id="analysis-module-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="module-heading">
+        <span class="module-index">05</span>
+        <div>
+          <div class="card-title">蓝海新品开发方向机会推荐</div>
+          <span class="card-subtitle">按独立字段筛选选品方向，输出深度卡片分析</span>
+        </div>
+      </div>
+      <div class="module-controls" id="opportunity-controls"></div>
+      <div class="opportunity-deck" id="opportunity-deck"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">提示信息</div>
+  <div class="image-preview-modal" id="image-preview-modal" aria-hidden="true">
+    <div class="image-preview-backdrop" id="image-preview-backdrop"></div>
+    <div class="image-preview-dialog" role="dialog" aria-modal="true" aria-label="商品图片预览">
+      <button class="image-preview-close" id="image-preview-close" type="button" aria-label="关闭">×</button>
+      <img id="image-preview-img" alt="商品图片预览">
+      <div class="image-preview-info" id="image-preview-info"></div>
+    </div>
+  </div>
+
+  <script src="/static/analysis.js?v=history-analysis-link-20260617"></script>
+</body>
+
+</html>

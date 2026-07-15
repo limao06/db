@@ -1,0 +1,16 @@
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+data/
+uploads/
+outputs/
+analysis_media/
+build/
+dist/
+server.pid
+server.log
+flask.pid
+app.log

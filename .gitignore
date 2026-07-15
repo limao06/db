@@ -1,0 +1,15 @@
+.DS_Store
+.claude/
+__pycache__/
+*.pyc
+static/analysis_media/
+analysis_media/
+server.pid
+server.log
+flask.pid
+app.log
+.venv/
+.env
+config.json
+uploads/
+outputs/

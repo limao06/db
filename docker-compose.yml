@@ -1,0 +1,20 @@
+services:
+  amazon-bi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: amazon-bi-suite:local
+    container_name: amazon-bi-suite
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${HOST_PORT:-5003}:5001"
+    environment:
+      APP_DATA_DIR: /app/data
+      APP_BASIC_AUTH_USERNAME: "${APP_BASIC_AUTH_USERNAME:?Set APP_BASIC_AUTH_USERNAME in .env}"
+      APP_BASIC_AUTH_PASSWORD: "${APP_BASIC_AUTH_PASSWORD:?Set APP_BASIC_AUTH_PASSWORD in .env}"
+    volumes:
+      - amazon_bi_data:/app/data
+
+volumes:
+  amazon_bi_data:
